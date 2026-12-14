@@ -1,0 +1,515 @@
+index.html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aplikasi Absen Kerja</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    padding: 24px;
+    text-align: center;
+  }
+  header h1 { font-size: 28px; margin-bottom: 6px; }
+  header p { opacity: 0.9; font-size: 14px; }
+  .clock {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 10px;
+    font-family: 'Courier New', monospace;
+  }
+  .content { padding: 24px; }
+  .card {
+    background: #f8f9ff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #e0e4f5;
+  }
+  .card h2 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: #4a5568;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-group { margin-bottom: 12px; }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #4a5568;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e0e4f5;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border 0.2s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  .btn-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    color: #fff;
+  }
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-in { background: #10b981; }
+  .btn-out { background: #ef4444; }
+  .btn-export { background: #3b82f6; width: 100%; margin-top: 10px; }
+  .btn-clear { background: #6b7280; width: 100%; margin-top: 8px; }
+  .status-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .status-item {
+    background: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid #e0e4f5;
+  }
+  .status-item .label {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+  }
+  .status-item .value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #4a5568;
+    margin-top: 4px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-in { background: #d1fae5; color: #065f46; }
+  .badge-out { background: #fee2e2; color: #991b1b; }
+  .badge-done { background: #dbeafe; color: #1e40af; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #e0e4f5;
+  }
+  th {
+    background: #667eea;
+    color: #fff;
+    font-weight: 600;
+  }
+  tr:hover { background: #f8f9ff; }
+  .empty {
+    text-align: center;
+    padding: 30px;
+    color: #9ca3af;
+    font-style: italic;
+  }
+  .delete-btn {
+    background: #ef4444;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #10b981;
+    color: #fff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    transform: translateX(400px);
+    transition: transform 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.error { background: #ef4444; }
+  @media (max-width: 600px) {
+    .btn-group { grid-template-columns: 1fr; }
+    header h1 { font-size: 22px; }
+    .clock { font-size: 24px; }
+    table { font-size: 12px; }
+    th, td { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🕐 Aplikasi Absen Kerja</h1>
+    <p>Sistem Pencatatan Kehadiran Karyawan</p>
+    <div class="clock" id="liveClock">--:--:--</div>
+    <div id="liveDate" style="font-size:14px; opacity:0.9;"></div>
+  </header>
+
+  <div class="content">
+    <!-- Profil -->
+    <div class="card">
+      <h2>👤 Profil Karyawan</h2>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="nama" placeholder="Masukkan nama Anda">
+      </div>
+      <div class="form-group">
+        <label>NIP / ID Karyawan</label>
+        <input type="text" id="nip" placeholder="Contoh: EMP001">
+      </div>
+    </div>
+
+    <!-- Status Hari Ini -->
+    <div class="card">
+      <h2>📊 Status Hari Ini</h2>
+      <div class="status-box">
+        <div class="status-item">
+          <div class="label">Status</div>
+          <div class="value" id="statusHariIni">Belum Absen</div>
+        </div>
+        <div class="status-item">
+          <div class="label">Clock In</div>
+          <div class="value" id="clockInTime">-</div>
+        </div>
+        <div class="status-item">
+          <div class="label">Clock Out</div>
+          <div class="value" id="clockOutTime">-</div>
+        </div>
+        <div class="status-item">
+          <div class="label">Durasi Kerja</div>
+          <div class="value" id="durasiKerja">0 jam</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-in" id="btnIn" onclick="clockIn()">🟢 Clock In</button>
+        <button class="btn-out" id="btnOut" onclick="clockOut()" disabled>🔴 Clock Out</button>
+      </div>
+    </div>
+
+    <!-- Statistik -->
+    <div class="card">
+      <h2>📈 Statistik</h2>
+      <div class="status-box">
+        <div class="status-item">
+          <div class="label">Total Hari</div>
+          <div class="value" id="totalHari">0</div>
+        </div>
+        <div class="status-item">
+          <div class="label">Total Jam Kerja</div>
+          <div class="value" id="totalJam">0 jam</div>
+        </div>
+        <div class="status-item">
+          <div class="label">Rata-rata / Hari</div>
+          <div class="value" id="rataJam">0 jam</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Riwayat -->
+    <div class="card">
+      <h2>📋 Riwayat Absensi</h2>
+      <div class="form-group">
+        <label>Filter Bulan</label>
+        <input type="month" id="filterBulan" onchange="renderRiwayat()">
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Clock In</th>
+              <th>Clock Out</th>
+              <th>Durasi</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabelRiwayat"></tbody>
+        </table>
+      </div>
+      <button class="btn-export" onclick="exportCSV()">📥 Export ke CSV</button>
+      <button class="btn-clear" onclick="clearAll()">🗑️ Hapus Semua Data</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ====== UTILITAS ======
+  const STORAGE_KEY = 'absenData';
+  const PROFILE_KEY = 'absenProfile';
+
+  function getData() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  }
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+  function getProfile() {
+    return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}');
+  }
+  function saveProfile(p) {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+  }
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function formatTime(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+  function formatTanggal(tgl) {
+    const d = new Date(tgl);
+    return d.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function hitungDurasi(start, end) {
+    if (!start || !end) return 0;
+    return (new Date(end) - new Date(start)) / 1000 / 3600; // jam
+  }
+  function formatJam(jam) {
+    const h = Math.floor(jam);
+    const m = Math.round((jam - h) * 60);
+    return `${h}j ${m}m`;
+  }
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => t.className = 'toast', 2500);
+  }
+
+  // ====== JAM LIVE ======
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveClock').textContent =
+      now.toLocaleTimeString('id-ID');
+    document.getElementById('liveDate').textContent =
+      now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ====== CLOCK IN / OUT ======
+  function clockIn() {
+    const nama = document.getElementById('nama').value.trim();
+    const nip = document.getElementById('nip').value.trim();
+    if (!nama || !nip) {
+      showToast('Isi nama dan NIP terlebih dahulu!', true);
+      return;
+    }
+    saveProfile({ nama, nip });
+
+    const data = getData();
+    const tgl = today();
+    if (data.find(r => r.tanggal === tgl)) {
+      showToast('Anda sudah clock in hari ini!', true);
+      return;
+    }
+    data.push({
+      id: Date.now(),
+      nama, nip, tanggal: tgl,
+      clockIn: new Date().toISOString(),
+      clockOut: null
+    });
+    saveData(data);
+    showToast('✅ Clock In berhasil!');
+    refresh();
+  }
+
+  function clockOut() {
+    const data = getData();
+    const tgl = today();
+    const rec = data.find(r => r.tanggal === tgl);
+    if (!rec) {
+      showToast('Anda belum clock in!', true);
+      return;
+    }
+    if (rec.clockOut) {
+      showToast('Anda sudah clock out hari ini!', true);
+      return;
+    }
+    rec.clockOut = new Date().toISOString();
+    saveData(data);
+    showToast('✅ Clock Out berhasil!');
+    refresh();
+  }
+
+  // ====== RENDER ======
+  function refresh() {
+    // Profil
+    const p = getProfile();
+    if (p.nama) document.getElementById('nama').value = p.nama;
+    if (p.nip) document.getElementById('nip').value = p.nip;
+
+    const data = getData();
+    const tgl = today();
+    const rec = data.find(r => r.tanggal === tgl);
+
+    // Status hari ini
+    if (!rec) {
+      document.getElementById('statusHariIni').innerHTML = '<span class="badge badge-out">Belum Absen</span>';
+      document.getElementById('clockInTime').textContent = '-';
+      document.getElementById('clockOutTime').textContent = '-';
+      document.getElementById('durasiKerja').textContent = '0 jam';
+      document.getElementById('btnIn').disabled = false;
+      document.getElementById('btnOut').disabled = true;
+    } else {
+      document.getElementById('clockInTime').textContent = formatTime(rec.clockIn);
+      document.getElementById('clockOutTime').textContent = formatTime(rec.clockOut);
+      if (rec.clockOut) {
+        document.getElementById('statusHariIni').innerHTML = '<span class="badge badge-done">Selesai</span>';
+        document.getElementById('durasiKerja').textContent =
+          formatJam(hitungDurasi(rec.clockIn, rec.clockOut));
+        document.getElementById('btnIn').disabled = true;
+        document.getElementById('btnOut').disabled = true;
+      } else {
+        document.getElementById('statusHariIni').innerHTML = '<span class="badge badge-in">Sedang Bekerja</span>';
+        document.getElementById('btnOut').disabled = false;
+        document.getElementById('btnIn').disabled = true;
+        // update durasi realtime
+        const updateDurasi = () => {
+          const r = getData().find(x => x.tanggal === today());
+          if (r && !r.clockOut) {
+            document.getElementById('durasiKerja').textContent =
+              formatJam(hitungDurasi(r.clockIn, new Date().toISOString()));
+          }
+        };
+        setInterval(updateDurasi, 60000);
+        updateDurasi();
+      }
+    }
+
+    // Statistik
+    const selesai = data.filter(r => r.clockOut);
+    const totalJam = selesai.reduce((s, r) => s + hitungDurasi(r.clockIn, r.clockOut), 0);
+    document.getElementById('totalHari').textContent = selesai.length;
+    document.getElementById('totalJam').textContent = formatJam(totalJam);
+    document.getElementById('rataJam').textContent =
+      selesai.length ? formatJam(totalJam / selesai.length) : '0 jam';
+
+    renderRiwayat();
+  }
+
+  function renderRiwayat() {
+    const data = getData().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    const filter = document.getElementById('filterBulan').value;
+    const tbody = document.getElementById('tabelRiwayat');
+    const filtered = filter
+      ? data.filter(r => r.tanggal.startsWith(filter))
+      : data;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="empty">Belum ada data absensi</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+      const durasi = r.clockOut ? formatJam(hitungDurasi(r.clockIn, r.clockOut)) : '-';
+      const status = r.clockOut
+        ? '<span class="badge badge-done">Selesai</span>'
+        : '<span class="badge badge-in">Aktif</span>';
+      return `
+        <tr>
+          <td>${formatTanggal(r.tanggal)}</td>
+          <td>${formatTime(r.clockIn)}</td>
+          <td>${formatTime(r.clockOut)}</td>
+          <td>${durasi}</td>
+          <td>${status}</td>
+          <td><button class="delete-btn" onclick="hapusData(${r.id})">Hapus</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function hapusData(id) {
+    if (!confirm('Hapus data absensi ini?')) return;
+    const data = getData().filter(r => r.id !== id);
+    saveData(data);
+    showToast('Data dihapus');
+    refresh();
+  }
+
+  function clearAll() {
+    if (!confirm('Yakin hapus SEMUA data absensi? Tindakan ini tidak bisa dibatalkan.')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    showToast('Semua data dihapus');
+    refresh();
+  }
+
+  function exportCSV() {
+    const data = getData().sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    if (data.length === 0) {
+      showToast('Tidak ada data untuk di-export', true);
+      return;
+    }
+    let csv = 'Tanggal,Nama,NIP,Clock In,Clock Out,Durasi (jam),Status\n';
+    data.forEach(r => {
+      const durasi = r.clockOut ? hitungDurasi(r.clockIn, r.clockOut).toFixed(2) : '0';
+      const status = r.clockOut ? 'Selesai' : 'Aktif';
+      csv += `${r.tanggal},"${r.nama}","${r.nip}",${r.clockIn},${r.clockOut || ''},${durasi},${status}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `absensi_${today()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('📥 File CSV berhasil diunduh');
+  }
+
+  // ====== INIT ======
+  refresh();
+</script>
+</body>
+</html>
